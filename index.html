@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment Booking Form</title>
+</head>
+<body>
+    <h2>Appointment Booking Form</h2>
+    <form onsubmit="return printSummary()">
+        <!-- asks for patient name, is also required to fill out-->
+        <label for="fname">Patient Name:</label><br>
+        <input type="text" id="fname" name="fname" required><br>
+        <!-- asks for id number, also required to place -->
+        <label for="numr">ID #:</label><br>
+        <input type="text" id="numr" name="numr" placeholder="NA for Regular" required><br>
+        <!-- has a dropdown for the different services -->
+        <label for="dropdown">Service:</label><br>
+        <select name="dropdown" id="dropdown">
+            <option value="Dental Check-up">Dental Check-up (PHP 850)</option>
+            <option value="Eye Check-up">Eye Check-up (PHP 900)</option>
+            <option value="Physical Exam">Physical Exam (PHP 800)</option>
+        </select><br>
+        <!-- after so, place the amount of session w the max of 3 -->
+        <label for="sessions">Sessions (Max of 3):</label><br>
+        <input type="number" id="sessions" name="sessions" min="1" max="3" required><br>    
+        <label for="dropdown2">Customer Type:</label><br>
+        <!-- another dropdown for regulars and pwd/seniors which will give discount and yes -->
+        <select name="dropdown2" id="dropdown2">
+            <option value="Regular">Regular</option>
+            <option value="PWD/Senior">PWD/Senior</option>
+        </select><br><br>
+        <input type="submit" value="Book Appointment">
+    </form> 
+
+    <h2>APPOINTMENT SUMMARY</h2>
+    <div id="summary"></div>
+    <script>
+        //function for services and sessions to calculate the subtotal
+        function calculateSubtotal(service, sessions) {
+            let price = 0;
+            switch(service) {
+                case "Dental Check-up":
+                    price = 850;
+                    break;
+                case "Eye Check-up":
+                    price = 900;
+                    break;
+                case "Physical Exam":
+                    price = 800;
+                    break;
+                default:
+                    return 0;
+            }
+            return price * sessions;
+        }
+        //function the prices of the price for the services itself
+        function getServicePrice(service) {
+            switch(service) {
+                case "Dental Check-up": return 850;
+                case "Eye Check-up": return 900;
+                case "Physical Exam": return 800;
+                default: return 0;
+            }
+        }
+        //function for the discount or no discount
+        function calculateDiscount(total, custType) {
+            if (custType === "PWD/Senior") {
+                return total * 0.15;
+            } else {
+                return 0;
+            }
+        }
+        //this is the actual function that prints the summary
+        function printSummary(){
+            //defines the values from the forms
+            let name = document.getElementById("fname").value;
+            let idNum = document.getElementById("numr").value;
+            let service = document.getElementById("dropdown").value;
+            let sessions = parseInt(document.getElementById("sessions").value);
+            let custType = document.getElementById("dropdown2").value;
+            //calculates the values
+            let subtotal = calculateSubtotal(service, sessions);
+            let discount = calculateDiscount(subtotal, custType);
+            let total = subtotal - discount;
+            let unitPrice = getServicePrice(service);
+            //displays the summary and yes
+            let output = "<p>Name: " + name + "</p>" +
+             "<p>Grade & Section: " + idNum + "</p>" +
+             "<p>Order: " + service + " (PHP " + unitPrice + ")</p>" +
+             "<p>Quantity: " + sessions + "</p>" +
+             "<p>Subtotal: PHP " + subtotal + "</p>" +
+             "<p>Discount: PHP " + discount + "</p>" +
+             "<p>Total: PHP " + total + "</p>" +
+             "<p>Thank you for booking with us!</p>";
+            
+            document.getElementById("summary").innerHTML = output;
+            
+            return false;
+        }
+    </script>
+</body>
+</html>
